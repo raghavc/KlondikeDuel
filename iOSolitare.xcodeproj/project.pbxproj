@@ -27,6 +27,7 @@
 		A05FF6722F85FDC600D534AE /* iOSolitare.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = iOSolitare.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A05FF67F2F85FDC700D534AE /* iOSolitareTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = iOSolitareTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		A05FF6892F85FDC700D534AE /* iOSolitareUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = iOSolitareUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		A07BD4D32F8614B00081D38E /* Solitaire.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = Solitaire.xcodeproj; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -88,6 +89,13 @@
 				A05FF6722F85FDC600D534AE /* iOSolitare.app */,
 				A05FF67F2F85FDC700D534AE /* iOSolitareTests.xctest */,
 				A05FF6892F85FDC700D534AE /* iOSolitareUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		A07BD4D52F8614B00081D38E /* Products */ = {
+			isa = PBXGroup;
+			children = (
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -198,6 +206,12 @@
 			preferredProjectObjectVersion = 77;
 			productRefGroup = A05FF6732F85FDC600D534AE /* Products */;
 			projectDirPath = "";
+			projectReferences = (
+				{
+					ProductGroup = A07BD4D52F8614B00081D38E /* Products */;
+					ProjectRef = A07BD4D32F8614B00081D38E /* Solitaire.xcodeproj */;
+				},
+			);
 			projectRoot = "";
 			targets = (
 				A05FF6712F85FDC600D534AE /* iOSolitare */,
@@ -397,6 +411,10 @@
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSBonjourServices = "_klondike-duel._tcp _klondike-duel._udp";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "KlondikeDuel connects to a nearby device to play a multiplayer game.";
+				INFOPLIST_KEY_NSMotionUsageDescription = "KlondikeDuel detects when you bump phones with another player to start a game.";
+				INFOPLIST_KEY_NSNearbyInteractionUsageDescription = "KlondikeDuel measures the distance between phones to enable bump-to-pair.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -410,7 +428,8 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.BlackBeansInc.iOSolitare;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
-				SWIFT_VERSION = 5.0;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Debug;
@@ -424,6 +443,10 @@
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSBonjourServices = "_klondike-duel._tcp _klondike-duel._udp";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "KlondikeDuel connects to a nearby device to play a multiplayer game.";
+				INFOPLIST_KEY_NSMotionUsageDescription = "KlondikeDuel detects when you bump phones with another player to start a game.";
+				INFOPLIST_KEY_NSNearbyInteractionUsageDescription = "KlondikeDuel measures the distance between phones to enable bump-to-pair.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -437,7 +460,8 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.BlackBeansInc.iOSolitare;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
-				SWIFT_VERSION = 5.0;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Release;
@@ -454,7 +478,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.BlackBeansInc.iOSolitareTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = NO;
-				SWIFT_VERSION = 5.0;
+				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/iOSolitare.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/iOSolitare";
 			};
@@ -472,7 +496,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.BlackBeansInc.iOSolitareTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = NO;
-				SWIFT_VERSION = 5.0;
+				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/iOSolitare.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/iOSolitare";
 			};
