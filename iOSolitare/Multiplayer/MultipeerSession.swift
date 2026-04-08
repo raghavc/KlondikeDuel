@@ -23,16 +23,15 @@ final class MultipeerSession: NSObject, @unchecked Sendable {
     // MARK: - Init
 
     override init() {
-        myPeerID = MCPeerID(displayName: UIDevice.current.name)
-        let sess = MCSession(peer: MCPeerID(displayName: UIDevice.current.name),
-                            securityIdentity: nil,
-                            encryptionPreference: .required)
+        // All MPC objects MUST share a single MCPeerID instance; creating separate
+        // instances causes mismatched participant IDs and GCK connection failures.
+        let pid = MCPeerID(displayName: UIDevice.current.name)
+        myPeerID = pid
+        let sess = MCSession(peer: pid, securityIdentity: nil, encryptionPreference: .required)
         session = sess
-        advertiser = MCNearbyServiceAdvertiser(peer: MCPeerID(displayName: UIDevice.current.name),
-                                               discoveryInfo: nil,
+        advertiser = MCNearbyServiceAdvertiser(peer: pid, discoveryInfo: nil,
                                                serviceType: MultipeerSession.serviceType)
-        browser = MCNearbyServiceBrowser(peer: MCPeerID(displayName: UIDevice.current.name),
-                                         serviceType: MultipeerSession.serviceType)
+        browser = MCNearbyServiceBrowser(peer: pid, serviceType: MultipeerSession.serviceType)
         (incomingMessages, messageContinuation) = AsyncStream.makeStream()
         super.init()
         session.delegate = self

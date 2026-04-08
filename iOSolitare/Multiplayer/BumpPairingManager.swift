@@ -15,7 +15,13 @@ final class BumpPairingManager: NSObject, @unchecked Sendable {
 
     // MARK: - Dependencies
     private let multipeerSession: MultipeerSession
-    private let motionManager = CMMotionManager()
+    // CMMotionManager is NOT instantiated on simulator — doing so triggers a CoreMotion
+    // plist lookup that logs "file does not exist... clearing" on every app launch.
+#if targetEnvironment(simulator)
+    private let motionManager: CMMotionManager? = nil
+#else
+    private let motionManager: CMMotionManager? = CMMotionManager()
+#endif
     private(set) var niSession: NISession?
 
     // MARK: - Internal State
@@ -41,6 +47,12 @@ final class BumpPairingManager: NSObject, @unchecked Sendable {
     // MARK: - Pairing Lifecycle
 
     func startPairing() {
+#if targetEnvironment(simulator)
+        // Simulator: CoreMotion plist doesn't exist and MPC self-pairs with mismatched
+        // participant IDs. Skip all hardware pairing; debug button handles game start.
+        state = .scanning
+        return
+#else
         state = .scanning
         multipeerSession.startDiscovery()
 
@@ -51,13 +63,16 @@ final class BumpPairingManager: NSObject, @unchecked Sendable {
         }
 
         startAccelerometer()
+#endif
     }
 
     func stopPairing() {
-        motionManager.stopAccelerometerUpdates()
+#if !targetEnvironment(simulator)
+        motionManager?.stopAccelerometerUpdates()
         niSession?.invalidate()
         niSession = nil
         multipeerSession.stopDiscovery()
+#endif
     }
 
     /// Called by GameViewModel after receiving a .niToken message
@@ -72,9 +87,10 @@ final class BumpPairingManager: NSObject, @unchecked Sendable {
     // MARK: - Accelerometer
 
     private func startAccelerometer() {
-        guard motionManager.isAccelerometerAvailable else { return }
-        motionManager.accelerometerUpdateInterval = 0.02  // 50 Hz
-        motionManager.startAccelerometerUpdates(to: .main) { [weak self] data, _ in
+#if !targetEnvironment(simulator)
+        guard let mm = motionManager, mm.isAccelerometerAvailable else { return }
+        mm.accelerometerUpdateInterval = 0.02  // 50 Hz
+        mm.startAccelerometerUpdates(to: .main) { [weak self] data, _ in
             guard let self, let data else { return }
             let x = data.acceleration.x
             let y = data.acceleration.y
@@ -85,6 +101,7 @@ final class BumpPairingManager: NSObject, @unchecked Sendable {
                 self.localBumpDetected()
             }
         }
+#endif
     }
 
     // MARK: - Bump Detection

@@ -83,7 +83,23 @@ struct PairingView: View {
                     manualJoinSection
                 }
                 .padding(.horizontal, 32)
-                .padding(.bottom, 30)
+                .padding(.bottom, 20)
+                
+#if DEBUG
+                // ── Debug options ──
+                Button {
+                    viewModel.startSoloDebugGame()
+                } label: {
+                    Text("Debug: Start Solo")
+                        .font(.system(size: 14, weight: .bold))
+                        .foregroundStyle(.white)
+                        .padding(.vertical, 10)
+                        .padding(.horizontal, 20)
+                        .background(Color.red.opacity(0.8))
+                        .clipShape(Capsule())
+                }
+                .padding(.bottom, 10)
+#endif
             }
         }
         .onAppear {

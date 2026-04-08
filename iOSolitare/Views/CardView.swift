@@ -3,11 +3,24 @@ import SwiftUI
 /// A transferable wrapper for dragging one or more cards.
 struct CardStack: Transferable, Codable, Sendable {
     let cards: [Card]
-    let sourceColumn: Int?  // nil if from waste
-    let cardIndex: Int?     // index in source column of the bottom card of the stack
+    let sourceColumn: Int?
+    let cardIndex: Int?
 
     static var transferRepresentation: some TransferRepresentation {
         CodableRepresentation(contentType: .data)
+    }
+}
+
+// MARK: - Shake Modifier
+
+struct ShakeEffect: GeometryEffect {
+    var amount: CGFloat = 8
+    var shakesPerUnit: CGFloat = 3
+    var animatableData: CGFloat
+
+    func effectValue(size: CGSize) -> ProjectionTransform {
+        let angle = sin(animatableData * .pi * shakesPerUnit) * amount
+        return ProjectionTransform(CGAffineTransform(translationX: angle, y: 0))
     }
 }
 
@@ -16,41 +29,46 @@ struct CardStack: Transferable, Codable, Sendable {
 struct CardView: View {
     let card: Card
     var isHinted: Bool = false
+    var shaking: Bool = false
 
-    static let width: CGFloat = 56
-    static let height: CGFloat = 80
+    // Static defaults used for layout calculations before environment is injected
+    static let width: CGFloat  = 62
+    static let height: CGFloat = 88
+
+    @Environment(\.cardSize) private var size
+    @State private var shakePhase: CGFloat = 0
 
     var body: some View {
-        RoundedRectangle(cornerRadius: 7)
-            .fill(card.isFaceUp ? Color.white : Color(red: 0.15, green: 0.30, blue: 0.60))
-            .overlay {
-                if card.isFaceUp {
-                    CardFaceView(card: card)
-                } else {
-                    CardBackView()
-                }
+        ZStack {
+            RoundedRectangle(cornerRadius: 8)
+                .fill(card.isFaceUp ? Color.white : Color(red: 0.15, green: 0.28, blue: 0.62))
+                .shadow(color: .black.opacity(0.28), radius: 3, x: 0, y: 2)
+
+            if card.isFaceUp { CardFaceView(card: card) } else { CardBackView() }
+
+            RoundedRectangle(cornerRadius: 8)
+                .stroke(Color.black.opacity(0.12), lineWidth: 0.5)
+
+            if isHinted {
+                RoundedRectangle(cornerRadius: 8).stroke(Color.yellow, lineWidth: 2.5).opacity(0.9)
+                RoundedRectangle(cornerRadius: 8).fill(Color.yellow.opacity(0.15))
             }
-            .overlay {
-                RoundedRectangle(cornerRadius: 7)
-                    .stroke(Color.black.opacity(0.18), lineWidth: 0.5)
-            }
-            .overlay {
-                if isHinted {
-                    RoundedRectangle(cornerRadius: 7)
-                        .fill(Color.yellow.opacity(0.40))
-                        .animation(.easeInOut(duration: 0.5).repeatForever(autoreverses: true),
-                                   value: isHinted)
-                }
-            }
-            .frame(width: Self.width, height: Self.height)
-            .shadow(color: .black.opacity(0.25), radius: 2, x: 0, y: 1)
+        }
+        .frame(width: size.width, height: size.height)
+        .contentShape(Rectangle().inset(by: -4))
+        .modifier(ShakeEffect(animatableData: shakePhase))
+        .onChange(of: shaking) { _, trigger in
+            guard trigger else { return }
+            shakePhase = 0
+            withAnimation(.linear(duration: 0.45)) { shakePhase = 1 }
+        }
     }
 }
 
 #Preview {
-    HStack(spacing: 8) {
-        CardView(card: Card(id: UUID(), suit: .hearts, rank: .ace, isFaceUp: true))
-        CardView(card: Card(id: UUID(), suit: .spades, rank: .king, isFaceUp: true), isHinted: true)
+    HStack(spacing: 12) {
+        CardView(card: Card(id: UUID(), suit: .hearts, rank: .ace,   isFaceUp: true))
+        CardView(card: Card(id: UUID(), suit: .spades, rank: .king,  isFaceUp: true), isHinted: true)
         CardView(card: Card(id: UUID(), suit: .diamonds, rank: .ten, isFaceUp: false))
     }
     .padding()
